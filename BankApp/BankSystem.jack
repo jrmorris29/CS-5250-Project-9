@@ -1,0 +1,153 @@
+class BankSystem {
+    field Array accounts;
+    field int count;
+
+    constructor BankSystem new() {
+        let count = 3;
+        let accounts = Array.new(count);
+
+        let accounts[0] = BankAccount.new(1, 1000);
+        let accounts[1] = BankAccount.new(2, 750);
+        let accounts[2] = BankAccount.new(3, 500);
+
+        return this;
+    }
+
+    method boolean isValidAccount(int accountNumber) {
+        if ((accountNumber < 1) | (accountNumber > count)) {
+            return false;
+        }
+        return true;
+    }
+
+    method int getIndex(int accountNumber) {
+        return accountNumber - 1;
+    }
+
+    method BankAccount getAccount(int accountNumber) {
+        var BankAccount account;
+
+        if (~isValidAccount(accountNumber)) {
+            return null;
+        }
+
+        let account = accounts[getIndex(accountNumber)];
+        return account;
+    }
+
+    method boolean depositTo(int accountNumber, int amount) {
+        var BankAccount account;
+
+        if (~isValidAccount(accountNumber)) {
+            return false;
+        }
+
+        if (amount < 1) {
+            return false;
+        }
+
+        let account = getAccount(accountNumber);
+        do account.deposit(amount);
+        return true;
+    }
+
+    method boolean withdrawFrom(int accountNumber, int amount) {
+        var BankAccount account;
+
+        if (~isValidAccount(accountNumber)) {
+            return false;
+        }
+
+        if (amount < 1) {
+            return false;
+        }
+
+        let account = getAccount(accountNumber);
+        return account.withdraw(amount);
+    }
+
+    method boolean transfer(int fromAccount, int toAccount, int amount) {
+        var BankAccount source;
+        var BankAccount target;
+
+        if ((~isValidAccount(fromAccount)) | (~isValidAccount(toAccount))) {
+            return false;
+        }
+
+        if (fromAccount = toAccount) {
+            return false;
+        }
+
+        if (amount < 1) {
+            return false;
+        }
+
+        let source = getAccount(fromAccount);
+        let target = getAccount(toAccount);
+
+        if (source.withdraw(amount)) {
+            do target.deposit(amount);
+            return true;
+        }
+
+        return false;
+    }
+
+    method int totalFunds() {
+        var int i, sum;
+        var BankAccount account;
+
+        let i = 0;
+        let sum = 0;
+
+        while (i < count) {
+            let account = accounts[i];
+            let sum = sum + account.getBalance();
+            let i = i + 1;
+        }
+
+        return sum;
+    }
+
+    method void printAllAccounts() {
+        var int i;
+        var BankAccount account;
+
+        let i = 0;
+
+        do Output.printString("Current account balances:");
+        do Output.println();
+
+        while (i < count) {
+            let account = accounts[i];
+            do account.printSummary();
+            let i = i + 1;
+        }
+
+        return;
+    }
+
+    method void printTotalFunds() {
+        do Output.printString("Total funds in bank: ");
+        do Output.printInt(totalFunds());
+        do Output.println();
+        return;
+    }
+
+    method void dispose() {
+        var int i;
+        var BankAccount account;
+
+        let i = 0;
+
+        while (i < count) {
+            let account = accounts[i];
+            do account.dispose();
+            let i = i + 1;
+        }
+
+        do accounts.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+}

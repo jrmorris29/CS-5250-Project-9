@@ -1,0 +1,10 @@
+class Main {
+    function void main() {
+        var BankApp app;
+
+        let app = BankApp.new();
+        do app.run();
+        do app.dispose();
+        return;
+    }
+}

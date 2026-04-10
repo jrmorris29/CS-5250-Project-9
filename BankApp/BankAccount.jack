@@ -1,0 +1,45 @@
+class BankAccount {
+    field int id, balance;
+
+    constructor BankAccount new(int accountId, int startingBalance) {
+        let id = accountId;
+        let balance = startingBalance;
+        return this;
+    }
+
+    method int getId() {
+        return id;
+    }
+
+    method int getBalance() {
+        return balance;
+    }
+
+    method void deposit(int amount) {
+        let balance = balance + amount;
+        return;
+    }
+
+    method boolean withdraw(int amount) {
+        if (amount > balance) {
+            return false;
+        }
+
+        let balance = balance - amount;
+        return true;
+    }
+
+    method void printSummary() {
+        do Output.printString("Account ");
+        do Output.printInt(id);
+        do Output.printString(" balance: ");
+        do Output.printInt(balance);
+        do Output.println();
+        return;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+}
